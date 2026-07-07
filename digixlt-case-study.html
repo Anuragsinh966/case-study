@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Study — Closing the Visibility Gap on the Shop Floor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12203A;         /* deep steel navy - primary text/frame */
+    --ink-soft:#3D4C68;    /* softer steel for secondary text */
+    --panel:#F5F3EE;       /* warm plant-floor concrete */
+    --panel-alt:#EAE7DE;   /* slightly deeper concrete */
+    --line:#D8D3C6;        /* hairline / conveyor rail */
+    --steel:#5A6472;       /* neutral machine grey */
+    --amber:#E08A2C;       /* safety amber - flags & alerts */
+    --amber-deep:#B8691A;
+    --ok:#2E7D5B;          /* verified / good status green */
+    --white:#FFFFFF;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--panel);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:0 28px;}
+  h1,h2,h3{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.02em;margin:0;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--amber-deep);
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--amber);display:inline-block;}
+
+  /* ===== HERO ===== */
+  .hero{
+    background:
+      linear-gradient(180deg, rgba(18,32,58,0.0) 0%, rgba(18,32,58,0.0) 100%),
+      var(--ink);
+    color:var(--white);
+    padding:64px 0 56px;
+    position:relative;
+    overflow:hidden;
+    border-bottom:6px solid var(--amber);
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 64px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 64px);
+    pointer-events:none;
+  }
+  .hero .wrap{position:relative;}
+  .hero .eyebrow{color:var(--amber);}
+  .hero .eyebrow::before{background:var(--amber);}
+  .hero h1{
+    font-size:clamp(34px,5.4vw,56px);
+    font-weight:700;
+    margin-top:18px;
+    max-width:820px;
+    line-height:1.04;
+  }
+  .hero .sub{
+    margin-top:18px;
+    max-width:640px;
+    color:#C9D0DE;
+    font-size:16.5px;
+  }
+  .hero-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    margin-top:40px;
+    background:rgba(255,255,255,0.14);
+    border:1px solid rgba(255,255,255,0.14);
+  }
+  .stat{background:#152645;padding:20px 22px;}
+  .stat .num{font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:600;color:var(--amber);}
+  .stat .label{font-size:12.5px;color:#B9C1D2;margin-top:6px;}
+
+  /* ===== SECTION SCAFFOLD ===== */
+  section{padding:56px 0;}
+  .section-head{margin-bottom:34px;}
+  .section-head h2{font-size:clamp(26px,3.4vw,36px);color:var(--ink);margin-top:10px;}
+  .section-head p{color:var(--ink-soft);max-width:640px;font-size:15.5px;margin-top:10px;}
+
+  /* ===== PROBLEM (before/after) ===== */
+  .before-after{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:760px){.before-after{grid-template-columns:1fr;}}
+  .card-plain{
+    background:var(--white);
+    border:1px solid var(--line);
+    padding:24px 24px 22px;
+  }
+  .card-plain h3{font-size:20px;color:var(--ink);}
+  .tag{
+    display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:11px;
+    letter-spacing:0.08em;text-transform:uppercase;padding:3px 9px;border-radius:2px;margin-bottom:12px;
+  }
+  .tag.bad{background:#F3E7DE;color:var(--amber-deep);}
+  .tag.good{background:#E1EEE7;color:var(--ok);}
+  .card-plain ul{margin:14px 0 0;padding-left:18px;color:var(--ink-soft);font-size:14.5px;}
+  .card-plain li{margin-bottom:8px;}
+
+  /* ===== PIPELINE (signature element) ===== */
+  .pipeline{position:relative;padding-top:10px;}
+  .rail{
+    position:absolute;
+    left:34px; right:34px; top:64px;
+    height:3px;
+    background:repeating-linear-gradient(90deg, var(--steel) 0 10px, transparent 10px 16px);
+    z-index:0;
+  }
+  @media(max-width:800px){.rail{display:none;}}
+  .stations{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:14px;
+    position:relative;
+    z-index:1;
+  }
+  @media(max-width:800px){.stations{grid-template-columns:1fr;gap:0;}}
+  .station{
+    background:var(--white);
+    border:1px solid var(--line);
+    padding:0 0 16px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+  }
+  @media(max-width:800px){
+    .station{
+      flex-direction:row;text-align:left;align-items:flex-start;
+      padding:18px 18px 18px 0;border:none;border-bottom:1px solid var(--line);
+      background:transparent;
+    }
+  }
+  .station-num{
+    width:46px;height:46px;border-radius:50%;
+    background:var(--ink);color:var(--white);
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;
+    display:flex;align-items:center;justify-content:center;
+    margin:18px auto 4px;
+    border:3px solid var(--panel);
+    box-shadow:0 0 0 2px var(--ink);
+    flex-shrink:0;
+  }
+  @media(max-width:800px){.station-num{margin:0 16px 0 0;}}
+  .station-icon{margin:10px 0 8px;}
+  @media(max-width:800px){.station-icon{margin:2px 0 0;order:3;}}
+  .station h4{
+    font-family:'Barlow Condensed',sans-serif;
+    text-transform:uppercase;font-size:17px;letter-spacing:0.02em;
+    color:var(--ink);margin:2px 16px 6px;
+  }
+  .station p{
+    font-size:12.8px;color:var(--ink-soft);margin:0 16px;
+  }
+  @media(max-width:800px){
+    .station-num,.station h4,.station p{margin-left:0;}
+    .station-icon{display:none;}
+  }
+
+  /* ===== FLOOR DIAGRAM ===== */
+  .floor-diagram{background:var(--white);border:1px solid var(--line);padding:22px;overflow-x:auto;}
+  .floor-diagram svg{width:100%;height:auto;display:block;min-width:680px;}
+  .floor-caption{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);margin-top:12px;text-align:center;letter-spacing:0.04em;}
+  .floor-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px;}
+  @media(max-width:760px){.floor-legend{grid-template-columns:1fr;}}
+  .legend-item{display:flex;gap:12px;background:var(--white);border:1px solid var(--line);padding:16px;}
+  .legend-item .ln{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .legend-item p{margin:0;font-size:13.5px;color:var(--ink-soft);}
+  .legend-item p b{color:var(--ink);}
+
+  /* ===== CASE WALKTHROUGH ===== */
+  .case-panel{
+    background:var(--ink);
+    color:var(--white);
+    padding:40px;
+  }
+  @media(max-width:640px){.case-panel{padding:28px 22px;}}
+  .case-panel .eyebrow{color:var(--amber);}
+  .case-panel h2{color:var(--white);font-size:clamp(24px,3vw,32px);margin-top:10px;}
+  .case-panel .sub{color:#B9C1D2;font-size:14.5px;margin-top:8px;max-width:600px;}
+  .ledger{margin-top:30px;border-top:1px solid rgba(255,255,255,0.16);}
+  .ledger-row{
+    display:grid;grid-template-columns:34px 1fr;gap:16px;
+    padding:16px 0;border-bottom:1px solid rgba(255,255,255,0.1);
+  }
+  .ledger-row .n{font-family:'IBM Plex Mono',monospace;color:var(--amber);font-size:13px;}
+  .ledger-row .t{font-size:14.5px;color:#DCE1EA;}
+  .ledger-row .t b{color:var(--white);font-weight:600;}
+  .flag-line{
+    margin-top:18px;
+    background:rgba(224,138,44,0.14);
+    border:1px solid rgba(224,138,44,0.4);
+    padding:16px 18px;
+    display:flex;gap:14px;align-items:flex-start;
+  }
+  .flag-line .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);margin-top:6px;flex-shrink:0;}
+  .flag-line p{margin:0;font-size:14.5px;color:#F3E3CC;}
+  .flag-line b{color:var(--amber);}
+
+  /* ===== DASHBOARD MOCK ===== */
+  .dash{
+    background:var(--white);
+    border:1px solid var(--line);
+    margin-top:26px;
+  }
+  .dash-top{
+    background:var(--panel-alt);
+    padding:12px 18px;
+    display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);
+  }
+  .dash-top .live{display:flex;align-items:center;gap:7px;color:var(--ok);}
+  .dash-top .live .pulse{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%{opacity:1;}50%{opacity:0.3;}100%{opacity:1;}}
+  .dash-body{padding:22px 22px 24px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px;}
+  @media(max-width:700px){.dash-body{grid-template-columns:1fr;}}
+  .dash-metric{border-left:3px solid var(--amber);padding-left:14px;margin-bottom:18px;}
+  .dash-metric:last-child{margin-bottom:0;}
+  .dash-metric .m-label{font-size:12px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.06em;font-family:'IBM Plex Mono',monospace;}
+  .dash-metric .m-val{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;color:var(--ink);margin-top:2px;}
+  .dash-metric .m-val.alert{color:var(--amber-deep);}
+  .bar-block{display:flex;flex-direction:column;justify-content:center;}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);}
+  .bar-track{flex:1;height:10px;background:var(--panel-alt);position:relative;}
+  .bar-fill{height:100%;background:var(--steel);}
+  .bar-fill.over{background:var(--amber);}
+  .bar-num{width:54px;text-align:right;color:var(--ink);}
+
+  /* ===== RESULTS ===== */
+  .results{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:760px){.results{grid-template-columns:1fr;}}
+  .result{background:var(--white);border:1px solid var(--line);padding:22px;}
+  .result .icon-num{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--amber-deep);letter-spacing:0.1em;}
+  .result h4{font-size:19px;margin-top:8px;color:var(--ink);}
+  .result p{font-size:13.8px;color:var(--ink-soft);margin-top:6px;}
+
+  /* ===== TAKEAWAY ===== */
+  .takeaway{
+    background:linear-gradient(180deg,#152645,var(--ink));
+    color:var(--white);
+    padding:38px 40px;
+    border-left:6px solid var(--amber);
+  }
+  @media(max-width:640px){.takeaway{padding:28px 22px;}}
+  .takeaway .eyebrow{color:var(--amber);}
+  .takeaway p{font-size:16px;color:#E2E6EE;margin-top:14px;max-width:720px;}
+  .takeaway p b{color:var(--white);}
+
+  footer{padding:30px 0 50px;text-align:center;color:var(--ink-soft);font-size:12.5px;font-family:'IBM Plex Mono',monospace;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Case Study / Shop Floor Digitisation</div>
+    <h1>The 20&nbsp;kg that used to disappear for a month — now flagged in an hour</h1>
+    <p class="sub">How a mid-sized PVC pipe manufacturer replaced end-of-shift paperwork with automatic, real-time tracking of production and raw material use — and what it reveals about the visibility gap most manufacturing SMEs are still running with.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="num">20 kg</div><div class="label">resin variance caught same-shift</div></div>
+      <div class="stat"><div class="num">4%</div><div class="label">wastage on Line 2, flagged instantly</div></div>
+      <div class="stat"><div class="num">0</div><div class="label">manual entries required</div></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">The Problem</div>
+      <h2>Most factories only find out after it's too late</h2>
+      <p>Production and material usage are still tracked by hand on the shop floor — a register, a whiteboard, an Excel sheet updated at shift-end. That gap between when something happens and when someone sees it is where efficiency quietly leaks out.</p>
+    </div>
+    <div class="before-after">
+      <div class="card-plain">
+        <span class="tag bad">Manual tracking</span>
+        <h3>What it looks like today</h3>
+        <ul>
+          <li>A supervisor logs output and material use by hand, once per shift</li>
+          <li>Material variance is only visible during the monthly stock count</li>
+          <li>Entries get missed, mistyped, or backfilled from memory</li>
+          <li>By the time a problem is seen, the batch — and the reason — is long gone</li>
+        </ul>
+      </div>
+      <div class="card-plain">
+        <span class="tag good">Digital tracking</span>
+        <h3>What digiXLT replaces it with</h3>
+        <ul>
+          <li>Material and machine data are captured automatically, the moment they occur</li>
+          <li>Actual usage is compared against standard usage continuously, not monthly</li>
+          <li>Every number on the dashboard traces back to a scan or a sensor reading</li>
+          <li>A variance is visible to the plant head within the same shift it happened</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--panel-alt);">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">The System</div>
+      <h2>Six stations, one continuous line</h2>
+      <p>No single sensor does this alone. It's a line — the same way physical product moves station to station, the data does too, until it lands as a decision on someone's screen.</p>
+    </div>
+
+    <div class="pipeline">
+      <div class="rail"></div>
+      <div class="stations">
+
+        <div class="station">
+          <div class="station-num">01</div>
+          <div class="station-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="6" y="12" width="2" height="16" fill="#12203A"/><rect x="10" y="12" width="1" height="16" fill="#12203A"/><rect x="13" y="12" width="3" height="16" fill="#12203A"/><rect x="18" y="12" width="1" height="16" fill="#12203A"/><rect x="21" y="12" width="2" height="16" fill="#12203A"/><rect x="25" y="12" width="1" height="16" fill="#12203A"/><rect x="28" y="12" width="3" height="16" fill="#12203A"/><rect x="33" y="12" width="1" height="16" fill="#12203A"/></svg>
+          </div>
+          <h4>Tag material</h4>
+          <p>Every incoming batch gets a barcode or RFID tag at the warehouse. Issuing it to the floor is a scan, not a note.</p>
+        </div>
+
+        <div class="station">
+          <div class="station-num">02</div>
+          <div class="station-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="4" fill="#E08A2C"/><circle cx="20" cy="20" r="9" stroke="#12203A" stroke-width="1.5" fill="none"/><circle cx="20" cy="20" r="14" stroke="#12203A" stroke-width="1.5" fill="none" opacity="0.5"/></svg>
+          </div>
+          <h4>Sense the machine</h4>
+          <p>IoT sensors and PLC links on each machine log output, runtime, and stoppage cause automatically.</p>
+        </div>
+
+        <div class="station">
+          <div class="station-num">03</div>
+          <div class="station-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="10" y="8" width="20" height="6" rx="1" stroke="#12203A" stroke-width="1.5" fill="none"/><rect x="10" y="17" width="20" height="6" rx="1" stroke="#12203A" stroke-width="1.5" fill="none"/><rect x="10" y="26" width="20" height="6" rx="1" stroke="#12203A" stroke-width="1.5" fill="none"/><circle cx="14" cy="11" r="1" fill="#E08A2C"/><circle cx="14" cy="20" r="1" fill="#E08A2C"/><circle cx="14" cy="29" r="1" fill="#E08A2C"/></svg>
+          </div>
+          <h4>Land in the MES</h4>
+          <p>Material issued and machine output flow into one Manufacturing Execution System — the bridge to the floor.</p>
+        </div>
+
+        <div class="station">
+          <div class="station-num">04</div>
+          <div class="station-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><line x1="20" y1="7" x2="20" y2="30" stroke="#12203A" stroke-width="1.5"/><line x1="8" y1="14" x2="32" y2="14" stroke="#12203A" stroke-width="1.5"/><path d="M8 14 L5 22 A6 4 0 0 0 11 22 Z" stroke="#12203A" stroke-width="1.3" fill="none"/><path d="M32 14 L29 22 A6 4 0 0 0 35 22 Z" stroke="#E08A2C" stroke-width="1.3" fill="none"/><rect x="15" y="30" width="10" height="3" fill="#12203A"/></svg>
+          </div>
+          <h4>Weigh against BOM</h4>
+          <p>Actual material consumed is checked against the standard Bill of Materials, continuously, not at month-end.</p>
+        </div>
+
+        <div class="station">
+          <div class="station-num">05</div>
+          <div class="station-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="7" y="9" width="26" height="18" rx="1.5" stroke="#12203A" stroke-width="1.5" fill="none"/><polyline points="11,22 16,16 20,19 26,11" stroke="#E08A2C" stroke-width="1.8" fill="none"/><line x1="16" y1="30" x2="24" y2="30" stroke="#12203A" stroke-width="1.5"/></svg>
+          </div>
+          <h4>Show it live</h4>
+          <p>Output, uptime, and variance appear on a dashboard the plant head can check from a phone, in real time.</p>
+        </div>
+
+        <div class="station">
+          <div class="station-num">06</div>
+          <div class="station-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M12 14 A8 8 0 1 1 12 26" stroke="#12203A" stroke-width="1.6" fill="none"/><polygon points="12,10 12,18 5,14" fill="#E08A2C"/></svg>
+          </div>
+          <h4>Close the loop (ERP)</h4>
+          <p>Consumption updates inventory automatically and can trigger reordering — no re-typing, no reconciliation lag.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--panel-alt);">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">The Layout</div>
+      <h2>Same six steps, mapped onto the floor</h2>
+      <p>The pipeline above shows the sequence. This is where each step actually happens — inside one building, with material and data moving through the same loop.</p>
+    </div>
+
+    <div class="floor-diagram">
+      <svg viewBox="0 0 940 560" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <symbol id="ic-barcode" viewBox="0 0 40 40">
+            <rect x="6" y="12" width="2" height="16" fill="#12203A"/><rect x="10" y="12" width="1" height="16" fill="#12203A"/><rect x="13" y="12" width="3" height="16" fill="#12203A"/><rect x="18" y="12" width="1" height="16" fill="#12203A"/><rect x="21" y="12" width="2" height="16" fill="#12203A"/><rect x="25" y="12" width="1" height="16" fill="#12203A"/><rect x="28" y="12" width="3" height="16" fill="#12203A"/><rect x="33" y="12" width="1" height="16" fill="#12203A"/>
+          </symbol>
+          <symbol id="ic-sensor" viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="4" fill="#E08A2C"/><circle cx="20" cy="20" r="9" stroke="#12203A" stroke-width="1.5" fill="none"/><circle cx="20" cy="20" r="14" stroke="#12203A" stroke-width="1.5" fill="none" opacity="0.5"/>
+          </symbol>
+          <symbol id="ic-server" viewBox="0 0 40 40">
+            <rect x="10" y="8" width="20" height="6" rx="1" stroke="#12203A" stroke-width="1.5" fill="none"/><rect x="10" y="17" width="20" height="6" rx="1" stroke="#12203A" stroke-width="1.5" fill="none"/><rect x="10" y="26" width="20" height="6" rx="1" stroke="#12203A" stroke-width="1.5" fill="none"/><circle cx="14" cy="11" r="1" fill="#E08A2C"/><circle cx="14" cy="20" r="1" fill="#E08A2C"/><circle cx="14" cy="29" r="1" fill="#E08A2C"/>
+          </symbol>
+          <symbol id="ic-scale" viewBox="0 0 40 40">
+            <line x1="20" y1="7" x2="20" y2="30" stroke="#12203A" stroke-width="1.5"/><line x1="8" y1="14" x2="32" y2="14" stroke="#12203A" stroke-width="1.5"/><path d="M8 14 L5 22 A6 4 0 0 0 11 22 Z" stroke="#12203A" stroke-width="1.3" fill="none"/><path d="M32 14 L29 22 A6 4 0 0 0 35 22 Z" stroke="#E08A2C" stroke-width="1.3" fill="none"/><rect x="15" y="30" width="10" height="3" fill="#12203A"/>
+          </symbol>
+          <symbol id="ic-dash" viewBox="0 0 40 40">
+            <rect x="7" y="9" width="26" height="18" rx="1.5" stroke="#12203A" stroke-width="1.5" fill="none"/><polyline points="11,22 16,16 20,19 26,11" stroke="#E08A2C" stroke-width="1.8" fill="none"/><line x1="16" y1="30" x2="24" y2="30" stroke="#12203A" stroke-width="1.5"/>
+          </symbol>
+          <symbol id="ic-loop" viewBox="0 0 40 40">
+            <path d="M12 14 A8 8 0 1 1 12 26" stroke="#12203A" stroke-width="1.6" fill="none"/><polygon points="12,10 12,18 5,14" fill="#E08A2C"/>
+          </symbol>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#12203A"/>
+          </marker>
+          <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#E08A2C"/>
+          </marker>
+        </defs>
+
+        <rect x="20" y="20" width="900" height="520" rx="4" fill="#FFFFFF" stroke="#12203A" stroke-width="2"/>
+
+        <!-- Warehouse -->
+        <rect x="50" y="55" width="230" height="170" fill="none" stroke="#D8D3C6" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="62" y="78" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="0.06em" fill="#5A6472">RAW MATERIAL</text>
+        <text x="62" y="92" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="0.06em" fill="#5A6472">WAREHOUSE</text>
+        <use href="#ic-barcode" x="95" y="130" width="60" height="60"/>
+        <circle cx="255" cy="80" r="16" fill="#12203A"/>
+        <text x="255" y="85" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF" font-weight="600">01</text>
+
+        <!-- Production floor -->
+        <rect x="310" y="55" width="350" height="300" fill="none" stroke="#D8D3C6" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="322" y="78" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5A6472">PRODUCTION FLOOR</text>
+        <text x="322" y="92" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5A6472">EXTRUSION LINES</text>
+        <rect x="340" y="120" width="140" height="55" rx="2" fill="#F5F3EE" stroke="#5A6472" stroke-width="1.3"/>
+        <text x="410" y="152" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#3D4C68">LINE 1</text>
+        <rect x="340" y="200" width="140" height="55" rx="2" fill="#FBF0E2" stroke="#E08A2C" stroke-width="1.6"/>
+        <text x="410" y="232" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#B8691A" font-weight="600">LINE 2</text>
+        <use href="#ic-sensor" x="495" y="205" width="46" height="46"/>
+        <circle cx="630" cy="80" r="16" fill="#12203A"/>
+        <text x="630" y="85" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF" font-weight="600">02</text>
+
+        <!-- Control room -->
+        <rect x="700" y="55" width="180" height="120" fill="none" stroke="#D8D3C6" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="712" y="78" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#5A6472">CONTROL ROOM</text>
+        <text x="712" y="91" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#5A6472">MES SERVER</text>
+        <use href="#ic-server" x="748" y="100" width="50" height="50"/>
+        <circle cx="864" cy="72" r="16" fill="#12203A"/>
+        <text x="864" y="77" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF" font-weight="600">03</text>
+
+        <!-- BOM check -->
+        <polygon points="790,175 828,203 790,231 752,203" fill="#FFFFFF" stroke="#B8691A" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <use href="#ic-scale" x="770" y="186" width="40" height="36"/>
+        <circle cx="828" cy="175" r="14" fill="#12203A"/>
+        <text x="828" y="180" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#FFFFFF" font-weight="600">04</text>
+
+        <!-- Dashboard office -->
+        <rect x="700" y="230" width="180" height="155" fill="none" stroke="#D8D3C6" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="712" y="253" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#5A6472">PLANT HEAD OFFICE</text>
+        <text x="712" y="266" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#5A6472">LIVE DASHBOARD</text>
+        <use href="#ic-dash" x="748" y="285" width="50" height="50"/>
+        <circle cx="864" cy="247" r="16" fill="#12203A"/>
+        <text x="864" y="252" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF" font-weight="600">05</text>
+
+        <!-- ERP strip -->
+        <rect x="50" y="400" width="830" height="110" fill="none" stroke="#D8D3C6" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="62" y="423" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5A6472">ADMIN OFFICE — ERP: INVENTORY &amp; FINANCE</text>
+        <use href="#ic-loop" x="90" y="440" width="55" height="55"/>
+        <circle cx="850" cy="418" r="16" fill="#12203A"/>
+        <text x="850" y="423" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF" font-weight="600">06</text>
+
+        <!-- Flow lines -->
+        <line x1="280" y1="140" x2="308" y2="140" stroke="#12203A" stroke-width="2" marker-end="url(#arrow)"/>
+        <line x1="660" y1="100" x2="698" y2="88" stroke="#12203A" stroke-width="2" marker-end="url(#arrow)"/>
+        <line x1="790" y1="385" x2="790" y2="398" stroke="#12203A" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M 100 400 L 100 227" fill="none" stroke="#E08A2C" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-amber)"/>
+        <text x="118" y="330" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#B8691A" transform="rotate(-90 118 330)">AUTO REORDER TRIGGER</text>
+
+      </svg>
+    </div>
+    <p class="floor-caption">FIG. 1 — SCHEMATIC SHOP-FLOOR LAYOUT, NOT TO SCALE</p>
+
+    <div class="floor-legend">
+      <div class="legend-item"><div class="ln">01</div><p><b>Warehouse.</b> The resin bag is barcoded the moment it's received — before it ever reaches the floor.</p></div>
+      <div class="legend-item"><div class="ln">02</div><p><b>Production floor.</b> Line 2's extruder logs output and runtime through an IoT sensor — no operator entry needed.</p></div>
+      <div class="legend-item"><div class="ln">03</div><p><b>Control room.</b> The MES server pulls the scan and the sensor feed together into one continuous stream.</p></div>
+      <div class="legend-item"><div class="ln">04</div><p><b>BOM check.</b> Actual resin consumed is weighed against the standard recipe the instant new data lands.</p></div>
+      <div class="legend-item"><div class="ln">05</div><p><b>Plant head's office.</b> Any variance shows up on the live dashboard before the shift is even over.</p></div>
+      <div class="legend-item"><div class="ln">06</div><p><b>Admin office.</b> ERP updates stock automatically and can trigger a reorder — closing the loop back to the warehouse.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">The Case</div>
+      <h2>Line 2, one shift, one Tuesday</h2>
+      <p>Same six steps, run against a real production line making PVC pipe by extrusion — with the resin variance that would otherwise have waited for the monthly stock count.</p>
+    </div>
+
+    <div class="case-panel">
+      <div class="eyebrow">Walkthrough</div>
+      <h2>500 kg in, 480 kg accounted for</h2>
+      <p class="sub">A single batch of PVC resin, followed from warehouse to dashboard.</p>
+
+      <div class="ledger">
+        <div class="ledger-row"><div class="n">01</div><div class="t">A bag of PVC resin arrives in the warehouse and is <b>barcoded on receipt</b>.</div></div>
+        <div class="ledger-row"><div class="n">02</div><div class="t">The operator issues <b>500 kg to Line 2</b> and scans it out. System logs the time and quantity — no register entry.</div></div>
+        <div class="ledger-row"><div class="n">03</div><div class="t">An IoT sensor on the extruder counts <b>every meter of pipe produced</b> and logs machine running time through the shift.</div></div>
+        <div class="ledger-row"><div class="n">04</div><div class="t">By end of shift, the pipe produced should have used <b>480 kg</b> of resin as per the standard BOM — but 500 kg was issued.</div></div>
+        <div class="ledger-row"><div class="n">05</div><div class="t">The dashboard shows <b>4% material wastage on Line 2</b> — visible to the plant head before the shift even ends.</div></div>
+        <div class="ledger-row"><div class="n">06</div><div class="t">ERP records 500 kg consumed, adjusts warehouse stock, and will auto-trigger a reorder once resin falls below threshold.</div></div>
+      </div>
+
+      <div class="flag-line">
+        <div class="dot"></div>
+        <p><b>The old way:</b> this 20 kg gap surfaces during the monthly physical stock count — weeks after the scrap, purging loss, or operator error that caused it. <b>The new way:</b> the plant head is investigating it before the next shift starts.</p>
+      </div>
+
+      <div class="dash">
+        <div class="dash-top">
+          <span>LINE 2 — EXTRUSION — SHIFT A</span>
+          <span class="live"><span class="pulse"></span>LIVE</span>
+        </div>
+        <div class="dash-body">
+          <div>
+            <div class="dash-metric">
+              <div class="m-label">Resin issued</div>
+              <div class="m-val">500 kg</div>
+            </div>
+            <div class="dash-metric">
+              <div class="m-label">Resin required (BOM standard)</div>
+              <div class="m-val">480 kg</div>
+            </div>
+            <div class="dash-metric">
+              <div class="m-label">Variance flagged</div>
+              <div class="m-val alert">+20 kg · 4.0%</div>
+            </div>
+          </div>
+          <div class="bar-block">
+            <div class="bar-row">
+              <span style="width:70px;">Standard</span>
+              <div class="bar-track"><div class="bar-fill" style="width:92%;"></div></div>
+              <span class="bar-num">480</span>
+            </div>
+            <div class="bar-row">
+              <span style="width:70px;">Actual</span>
+              <div class="bar-track"><div class="bar-fill over" style="width:100%;"></div></div>
+              <span class="bar-num">500</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--panel-alt);">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Why It Matters</div>
+      <h2>Three things a manual system can't give you</h2>
+    </div>
+    <div class="results">
+      <div class="result">
+        <div class="icon-num">VISIBILITY</div>
+        <h4>See the floor as it runs</h4>
+        <p>Every scan and sensor reading feeds the dashboard the instant it happens — not at the end of a shift, not at month-end.</p>
+      </div>
+      <div class="result">
+        <div class="icon-num">SPEED</div>
+        <h4>Hours, not weeks</h4>
+        <p>A variance is investigated the same day it's created, while the cause — a setting, a scrap run, a bad batch — is still traceable.</p>
+      </div>
+      <div class="result">
+        <div class="icon-num">ACCURACY</div>
+        <h4>Decisions on data, not memory</h4>
+        <p>Every number on the screen traces back to a scan or a sensor reading — not a supervisor's end-of-shift recollection.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="takeaway">
+      <div class="eyebrow">The Opportunity</div>
+      <p><b>Most manufacturing SMEs are still running on the left-hand side of this case study</b> — registers, spreadsheets, and monthly stock counts. The visibility this system creates isn't a nice-to-have layered on top of production; it's the gap between finding a problem in an hour and finding it in a month. That gap, multiplied across every line in every plant that doesn't have it yet, is the market this is built for.</p>
+    </div>
+  </div>
+</section>
+
+<footer>digiXLT — Digital Transformation for Manufacturing SMEs</footer>
+
+</body>
+</html>
